@@ -38,6 +38,35 @@ const LETTER_IPA: Record<string, string> = {
   Z: '/zed/',
 };
 
+const LETTER_HINT_RU: Record<string, string> = {
+  A: 'Название буквы — как английское «эй», долгий дифтонг /eɪ/.',
+  B: 'Звучит как /biː/ — с долгим русским звуком «и» в конце, без русского «э».',
+  C: 'Как /siː/ — «си» с долгим «и», чётко и коротко.',
+  D: 'Как /diː/ — «ди» с долгим «и».',
+  E: 'Как /iː/ — протяжный звук «и», не короткое «э».',
+  F: 'Как /ef/ — короткий слог «эф».',
+  G: 'Как /dʒiː/ — «джи» с долгим «и».',
+  H: 'Как /eɪtʃ/ — «эйч», обратите внимание на «эй» в начале.',
+  I: 'Как /aɪ/ — дифтонг «ай», не короткое «и».',
+  J: 'Как /dʒeɪ/ — «джей».',
+  K: 'Как /keɪ/ — «кей».',
+  L: 'Как /el/ — «эл».',
+  M: 'Как /em/ — «эм».',
+  N: 'Как /en/ — «эн».',
+  O: 'Как /əʊ/ — округлённое британское «оу».',
+  P: 'Как /piː/ — «пи» с долгим «и».',
+  Q: 'Как /kjuː/ — «кью».',
+  R: 'Как /ɑː/ — открытое «а» (британское «ар»).',
+  S: 'Как /es/ — «эс».',
+  T: 'Как /tiː/ — «ти» с долгим «и».',
+  U: 'Как /juː/ — «ью», не «у» и не «ва».',
+  V: 'Как /viː/ — «ви».',
+  W: 'Как /ˈdʌb.əl.juː/ — «дабл-ью».',
+  X: 'Как /eks/ — «экс».',
+  Y: 'Как /waɪ/ — «уай».',
+  Z: 'Как /zed/ — британское «зед» (не «зи»).',
+};
+
 function buildAlphabetListenItems(): ListenRepeatItem[] {
   return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((upper) => {
     const lower = upper.toLowerCase();
@@ -47,7 +76,7 @@ function buildAlphabetListenItems(): ListenRepeatItem[] {
       lower,
       speakText: upper,
       transcription: LETTER_IPA[upper],
-      hintRu: `Заглавная ${upper}, строчная ${lower}`,
+      hintRu: LETTER_HINT_RU[upper] ?? `Транскрипция ${LETTER_IPA[upper]}.`,
     };
   });
 }
@@ -158,36 +187,15 @@ const lessonAbc: ZeroLevelInteractiveLesson = {
         'Слушайте британское произношение каждой буквы. Повторяйте вслух. Следите за заглавной и строчной формой.',
       items: buildAlphabetListenItems(),
     },
-    audioChoice(
-      'z1-stage-2a',
-      'Этап 2: Ловушка A / E / I',
-      'A',
-      LETTER_IPA.A,
-      ['A', 'E', 'I'],
-      0,
-    ),
-    audioChoice(
-      'z1-stage-2b',
-      'Этап 2: Ловушка E / I / U',
-      'E',
-      LETTER_IPA.E,
-      ['E', 'I', 'U'],
-      0,
-    ),
-    audioChoice(
-      'z1-stage-2c',
-      'Этап 2: Ловушка Y / U / W',
-      'U',
-      LETTER_IPA.U,
-      ['Y', 'U', 'W'],
-      1,
-    ),
-    audioChoice('z1-stage-2d', 'Этап 2: Контроль B', 'B', LETTER_IPA.B, ['B', 'P', 'T'], 0),
-    audioChoice('z1-stage-2e', 'Этап 2: Контроль H', 'H', LETTER_IPA.H, ['H', 'A', 'N'], 0),
-    audioChoice('z1-stage-2f', 'Этап 2: Контроль O', 'O', LETTER_IPA.O, ['O', 'Q', 'U'], 0),
-    audioChoice('z1-stage-2g', 'Этап 2: Контроль R', 'R', LETTER_IPA.R, ['R', 'L', 'N'], 0),
-    audioChoice('z1-stage-2h', 'Этап 2: Контроль S', 'S', LETTER_IPA.S, ['S', 'F', 'X'], 0),
-    audioChoice('z1-stage-2i', 'Этап 2: Контроль Z', 'Z', LETTER_IPA.Z, ['Z', 'X', 'S'], 0),
+    audioChoice('z1-stage-2a', 'Этап 2 · Ловушка на слух', 'A', LETTER_IPA.A, ['A', 'E', 'I'], 0),
+    audioChoice('z1-stage-2b', 'Этап 2 · Ловушка на слух', 'E', LETTER_IPA.E, ['E', 'I', 'U'], 0),
+    audioChoice('z1-stage-2c', 'Этап 2 · Ловушка на слух', 'U', LETTER_IPA.U, ['Y', 'U', 'W'], 1),
+    audioChoice('z1-stage-2d', 'Этап 2 · Контроль на слух', 'B', LETTER_IPA.B, ['B', 'P', 'T'], 0),
+    audioChoice('z1-stage-2e', 'Этап 2 · Контроль на слух', 'H', LETTER_IPA.H, ['H', 'A', 'N'], 0),
+    audioChoice('z1-stage-2f', 'Этап 2 · Контроль на слух', 'O', LETTER_IPA.O, ['O', 'Q', 'U'], 0),
+    audioChoice('z1-stage-2g', 'Этап 2 · Контроль на слух', 'R', LETTER_IPA.R, ['R', 'L', 'N'], 0),
+    audioChoice('z1-stage-2h', 'Этап 2 · Контроль на слух', 'S', LETTER_IPA.S, ['S', 'F', 'X'], 0),
+    audioChoice('z1-stage-2i', 'Этап 2 · Контроль на слух', 'Z', LETTER_IPA.Z, ['Z', 'X', 'S'], 0),
     {
       id: 'z1-stage-3',
       stepType: 'listen_repeat',

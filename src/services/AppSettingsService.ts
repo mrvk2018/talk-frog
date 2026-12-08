@@ -24,7 +24,8 @@ export const DEFAULT_LESSONS_CONTENT: LessonContentItem[] = [
     number: 1,
     title: 'ABC',
     targetPhrases: ['A', 'B', 'C', 'A-B-C'],
-    phoneticHint: 'Эй — Bi — Si (чётко, коротко)',
+    phoneticHint:
+      '/eɪ/ — /biː/ — /siː/. Названия букв чётко; не добавляйте русское «э» в конце — держите долгий звук «и» там, где он есть в IPA.',
     methodologyNoteRu: 'Эли и Влад: проговариваем буквы без русского «э» на конце — чистый английский звук.',
   },
   {

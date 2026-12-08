@@ -14,13 +14,15 @@ type Props = {
 export function CategorySortStepView({ step, onComplete }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [placed, setPlaced] = useState<Record<string, string>>({});
-  const [wrongFlash, setWrongFlash] = useState<string | null>(null);
+  const [wrongLetters, setWrongLetters] = useState<Set<string>>(new Set());
   const shake = useRef(new Animated.Value(0)).current;
 
   const pool = useMemo(
-    () => step.poolLetters.filter((l) => !Object.values(placed).includes(l)),
+    () => step.poolLetters.filter((letter) => !(letter in placed)),
     [step.poolLetters, placed],
   );
+
+  const allPlaced = pool.length === 0;
 
   const runShake = () => {
     shake.setValue(0);
@@ -37,19 +39,39 @@ export function CategorySortStepView({ step, onComplete }: Props) {
     const cat = step.categories.find((c) => c.id === categoryId);
     if (!cat) return;
 
-    if (cat.letters.includes(selected)) {
-      const nextPlaced = { ...placed, [selected]: categoryId };
-      setPlaced(nextPlaced);
-      setSelected(null);
-      const allDone = step.poolLetters.every((l) => l in nextPlaced);
-      if (allDone) {
-        setTimeout(() => onComplete(100), 400);
+    setWrongLetters(new Set());
+    const nextPlaced = { ...placed, [selected]: categoryId };
+    setPlaced(nextPlaced);
+    setSelected(null);
+  };
+
+  const returnLetterToPool = (letter: string) => {
+    setPlaced((prev) => {
+      const next = { ...prev };
+      delete next[letter];
+      return next;
+    });
+    setWrongLetters(new Set());
+  };
+
+  const verify = () => {
+    if (!allPlaced) return;
+
+    const wrong = new Set<string>();
+    for (const [letter, categoryId] of Object.entries(placed)) {
+      const cat = step.categories.find((c) => c.id === categoryId);
+      if (!cat?.letters.includes(letter)) {
+        wrong.add(letter);
       }
-    } else {
-      setWrongFlash(categoryId);
-      runShake();
-      setTimeout(() => setWrongFlash(null), 500);
     }
+
+    if (wrong.size > 0) {
+      setWrongLetters(wrong);
+      runShake();
+      return;
+    }
+
+    onComplete(100);
   };
 
   return (
@@ -63,14 +85,7 @@ export function CategorySortStepView({ step, onComplete }: Props) {
 
       <View style={styles.columns}>
         {step.categories.map((cat) => (
-          <Pressable
-            key={cat.id}
-            onPress={() => tryPlace(cat.id)}
-            style={[
-              styles.column,
-              wrongFlash === cat.id && styles.columnBad,
-            ]}
-          >
+          <Pressable key={cat.id} onPress={() => tryPlace(cat.id)} style={styles.column}>
             <Text style={styles.colTitle}>{cat.labelRu}</Text>
             <Text style={styles.colIpa}>{cat.ipaLabel}</Text>
             <View style={styles.chips}>
@@ -82,9 +97,17 @@ export function CategorySortStepView({ step, onComplete }: Props) {
               {Object.entries(placed)
                 .filter(([, cid]) => cid === cat.id)
                 .map(([letter]) => (
-                  <View key={letter} style={[styles.chip, styles.chipOk]}>
+                  <Pressable
+                    key={letter}
+                    onPress={() => returnLetterToPool(letter)}
+                    style={[
+                      styles.chip,
+                      styles.chipOk,
+                      wrongLetters.has(letter) && styles.chipWrong,
+                    ]}
+                  >
                     <Text style={styles.chipText}>{letter}</Text>
-                  </View>
+                  </Pressable>
                 ))}
             </View>
           </Pressable>
@@ -105,12 +128,12 @@ export function CategorySortStepView({ step, onComplete }: Props) {
           ))}
         </View>
         <Text style={lessonCard.hint}>
-          {selected ? `Выбрано: ${selected}. Нажмите колонку.` : 'Нажмите букву, затем колонку.'}
+          {selected ? `Выбрано: ${selected}. Нажмите колонку.` : 'Нажмите букву, затем колонку. Букву в колонке можно вернуть в банк.'}
         </Text>
       </Animated.View>
 
-      {pool.length === 0 ? (
-        <FloatingButton title="Готово" tone="green" size="lg" onPress={() => onComplete(100)} />
+      {allPlaced ? (
+        <FloatingButton title="Проверить" tone="green" size="lg" onPress={verify} />
       ) : null}
     </View>
   );
@@ -129,10 +152,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     ...floatingShadow,
   },
-  columnBad: {
-    borderColor: '#C62828',
-    backgroundColor: '#FFEBEE',
-  },
   colTitle: { fontWeight: '800', fontSize: 13, color: colors.textPrimary, textAlign: 'center' },
   colIpa: { fontWeight: '700', fontSize: 12, color: colors.blueDark, textAlign: 'center' },
   pool: { gap: spacing.sm, marginTop: spacing.sm },
@@ -149,6 +168,7 @@ const styles = StyleSheet.create({
   },
   chipLocked: { backgroundColor: colors.mastery.locked, borderColor: colors.mastery.lockedBorder },
   chipOk: { backgroundColor: colors.mastery.good, borderColor: colors.mastery.goodBorder },
+  chipWrong: { backgroundColor: '#FFCDD2', borderColor: '#C62828' },
   chipSelected: { borderColor: colors.black, borderWidth: 3, transform: [{ scale: 1.05 }] },
   chipText: { fontWeight: '900', fontSize: 16, color: colors.textPrimary },
 });
