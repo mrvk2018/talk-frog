@@ -49,9 +49,16 @@ export const DEFAULT_LESSONS_CONTENT: LessonContentItem[] = [
     id: 'z4',
     number: 4,
     title: 'My name.',
-    targetPhrases: ['My name is…', 'Nice to meet you.'],
-    phoneticHint: 'Май нейм из…',
-    methodologyNoteRu: 'Сначала имя, потем вежливая фраза Nice to meet you — обычно вместе.',
+    targetPhrases: [
+      'What is your name?',
+      'My name is Kate.',
+      'I am Jen.',
+      'Nice to meet you.',
+      'Nice to meet you too.',
+    ],
+    phoneticHint: '/wɒt ɪz jɔː neɪm/ — /maɪ neɪm ɪz/ — /naɪs tə miːt juː/',
+    methodologyNoteRu:
+      'Урок знакомства: вопросы What is your name? / Who are you?, ответы My name is… / I am…, вежливость Nice to meet you. Обращайте внимание на сокращения What\'s и I\'m.',
   },
   {
     id: 'z5',

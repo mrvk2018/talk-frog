@@ -22,6 +22,7 @@ import { calculatePronunciationScore, type PronunciationScore } from '@/utils/le
 import { colors, floatingShadow, getLessonMasteryColors, radii, spacing } from '@/theme/theme';
 import { InteractiveLessonPlayer } from '@/components/lesson/InteractiveLessonPlayer';
 import { Lesson3Player } from '@/components/lesson3/Lesson3Player';
+import { Lesson4Player } from '@/components/lesson4/Lesson4Player';
 import { resolveZeroLevelInteractiveLesson } from '@/data/zeroLevelLessonsContent';
 
 function LegacyLessonScreen({
@@ -191,7 +192,10 @@ export default function LessonScreen() {
     [lessonId, settings.lessons_content_json],
   );
   const interactiveLesson = useMemo(
-    () => (lessonId && lessonId !== 'z3' ? resolveZeroLevelInteractiveLesson(lessonId) : undefined),
+    () =>
+      lessonId && lessonId !== 'z3' && lessonId !== 'z4'
+        ? resolveZeroLevelInteractiveLesson(lessonId)
+        : undefined,
     [lessonId],
   );
 
@@ -212,6 +216,16 @@ export default function LessonScreen() {
   if (lessonId === 'z3') {
     return (
       <Lesson3Player
+        progressLesson={lesson}
+        passThreshold={passThreshold}
+        onExit={() => router.replace('/zero-level')}
+      />
+    );
+  }
+
+  if (lessonId === 'z4') {
+    return (
+      <Lesson4Player
         progressLesson={lesson}
         passThreshold={passThreshold}
         onExit={() => router.replace('/zero-level')}
