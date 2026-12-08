@@ -282,6 +282,7 @@ export function Lesson3LetterSequenceStep({
   return (
     <View style={lessonCard.card}>
       <Lesson3LetterBuild
+        key={`${idx}-${current.target}`}
         titleRu={titleRu}
         promptRu={current.promptRu}
         target={current.target}

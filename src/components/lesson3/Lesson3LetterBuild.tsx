@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FloatingButton } from '@/components/ui/FloatingButton';
 import { colors, floatingShadow, radii, spacing } from '@/theme/theme';
@@ -18,15 +18,42 @@ type Props = {
   onComplete: (scorePercent: number) => void;
 };
 
+function initialStateForTarget(target: string, withSpaces?: boolean) {
+  const pool = shuffleArray(targetToTiles(target, Boolean(withSpaces)), target);
+  return {
+    slots: Array(target.length).fill('') as string[],
+    poolLeft: pool,
+    ok: false,
+  };
+}
+
 export function Lesson3LetterBuild({ titleRu, promptRu, target, withSpaces, onComplete }: Props) {
-  const pool = useMemo(
-    () => shuffleArray(targetToTiles(target, Boolean(withSpaces)), target),
-    [target, withSpaces],
+  const resetKey = `${target}|${Boolean(withSpaces)}`;
+
+  const [slots, setSlots] = useState<string[]>(() => Array(target.length).fill(''));
+  const [poolLeft, setPoolLeft] = useState<string[]>(() =>
+    shuffleArray(targetToTiles(target, Boolean(withSpaces)), target),
   );
-  const slotCount = target.length;
-  const [slots, setSlots] = useState<string[]>(Array(slotCount).fill(''));
-  const [poolLeft, setPoolLeft] = useState<string[]>(pool);
   const [ok, setOk] = useState(false);
+  const completeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (completeTimer.current) {
+      clearTimeout(completeTimer.current);
+      completeTimer.current = null;
+    }
+    const next = initialStateForTarget(target, withSpaces);
+    setSlots(next.slots);
+    setPoolLeft(next.poolLeft);
+    setOk(false);
+  }, [resetKey, target, withSpaces]);
+
+  useEffect(
+    () => () => {
+      if (completeTimer.current) clearTimeout(completeTimer.current);
+    },
+    [],
+  );
 
   const pickTile = (tile: string, index: number) => {
     if (ok) return;
@@ -49,11 +76,17 @@ export function Lesson3LetterBuild({ titleRu, promptRu, target, withSpaces, onCo
   };
 
   const check = () => {
+    if (ok) return;
     if (isAnswerCorrect(target, slots)) {
       setOk(true);
-      setTimeout(() => onComplete(100), 500);
+      completeTimer.current = setTimeout(() => {
+        completeTimer.current = null;
+        onComplete(100);
+      }, 500);
     }
   };
+
+  const slotsFilled = slots.every((s) => Boolean(s));
 
   return (
     <View style={styles.wrap}>
@@ -61,7 +94,11 @@ export function Lesson3LetterBuild({ titleRu, promptRu, target, withSpaces, onCo
       <Text style={styles.prompt}>{promptRu}</Text>
       <View style={styles.slots}>
         {slots.map((ch, i) => (
-          <Pressable key={i} onPress={() => clearSlot(i)} style={[styles.slot, ok && styles.slotOk]}>
+          <Pressable
+            key={`slot-${resetKey}-${i}`}
+            onPress={() => clearSlot(i)}
+            style={[styles.slot, ok && styles.slotOk]}
+          >
             <Text style={styles.slotText}>{ch === SPACE_TILE ? '␣' : ch || '·'}</Text>
           </Pressable>
         ))}
@@ -69,12 +106,21 @@ export function Lesson3LetterBuild({ titleRu, promptRu, target, withSpaces, onCo
       <Text style={styles.preview}>{tilesToAnswer(slots) || '—'}</Text>
       <View style={styles.pool}>
         {poolLeft.map((tile, i) => (
-          <Pressable key={`${tile}-${i}`} onPress={() => pickTile(tile, i)} style={[styles.tile, floatingShadow]}>
+          <Pressable
+            key={`${resetKey}-${tile}-${i}`}
+            onPress={() => pickTile(tile, i)}
+            style={[styles.tile, floatingShadow]}
+          >
             <Text style={styles.tileText}>{tile === SPACE_TILE ? '␣' : tile}</Text>
           </Pressable>
         ))}
       </View>
-      <FloatingButton title="Проверить" tone="green" onPress={check} disabled={slots.some((s) => !s)} />
+      <FloatingButton
+        title={ok ? 'Верно ✓' : 'Проверить'}
+        tone="green"
+        onPress={check}
+        disabled={!slotsFilled || ok}
+      />
     </View>
   );
 }

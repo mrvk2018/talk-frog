@@ -101,8 +101,9 @@ export function Lesson3Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <View style={lessonCard.card}>
           <Lesson3LetterBuild
+            key="step-1-2-hello"
             titleRu="Шаг 1.2"
-            promptRu='Соберите из букв слово «здравствуйте» (Hello)'
+            promptRu="Соберите из букв слово «здравствуйте»"
             target="hello"
             onComplete={onStepComplete}
           />
@@ -113,8 +114,9 @@ export function Lesson3Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <View style={lessonCard.card}>
           <Lesson3LetterBuild
+            key="step-1-3-hi"
             titleRu="Шаг 1.3"
-            promptRu='Соберите из букв слово «привет» (Hi)'
+            promptRu="Соберите из букв слово «привет»"
             target="hi"
             onComplete={onStepComplete}
           />
@@ -137,9 +139,9 @@ export function Lesson3Player({ progressLesson, passThreshold, onExit }: Props) 
         <Lesson3LetterSequenceStep
           titleRu="Шаг 2.2"
           targets={[
-            { promptRu: 'Соберите Goodbye', target: 'goodbye' },
-            { promptRu: 'Соберите Bye', target: 'bye' },
-            { promptRu: 'Соберите See you (с пробелом)', target: 'see you', withSpaces: true },
+            { promptRu: 'Соберите из букв слово «до свидания»', target: 'goodbye' },
+            { promptRu: 'Соберите из букв слово «пока»', target: 'bye' },
+            { promptRu: 'Соберите из букв фразу «увидимся»', target: 'see you', withSpaces: true },
           ]}
           onComplete={onStepComplete}
         />
@@ -191,10 +193,10 @@ export function Lesson3Player({ progressLesson, passThreshold, onExit }: Props) 
         <Lesson3LetterSequenceStep
           titleRu="Шаг 3.4"
           targets={[
-            { promptRu: 'Good morning', target: 'good morning', withSpaces: true },
-            { promptRu: 'Good afternoon', target: 'good afternoon', withSpaces: true },
-            { promptRu: 'Good evening', target: 'good evening', withSpaces: true },
-            { promptRu: 'Good night', target: 'good night', withSpaces: true },
+            { promptRu: 'Соберите из букв фразу «доброе утро»', target: 'good morning', withSpaces: true },
+            { promptRu: 'Соберите из букв фразу «добрый день»', target: 'good afternoon', withSpaces: true },
+            { promptRu: 'Соберите из букв фразу «добрый вечер»', target: 'good evening', withSpaces: true },
+            { promptRu: 'Соберите из букв фразу «спокойной ночи»', target: 'good night', withSpaces: true },
           ]}
           onComplete={onStepComplete}
         />
@@ -266,7 +268,9 @@ export function Lesson3Player({ progressLesson, passThreshold, onExit }: Props) 
         stepIndex={stepIndex}
         totalSteps={total}
       />
-      <View style={styles.stepWrap}>{stepUi}</View>
+      <View style={styles.stepWrap} key={`lesson3-step-${stepIndex}`}>
+        {stepUi}
+      </View>
     </ScrollView>
   );
 }
