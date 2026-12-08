@@ -16,6 +16,8 @@ export type LessonStepBase = {
   stepType: LessonStepType;
   titleRu: string;
   instructionsRu?: string;
+  /** Яркая плашка Teacher Rule (методика Эли) */
+  teacherRuleRu?: string;
   /** Блок «Тест (A1)» в конце урока */
   isFinalTest?: boolean;
 };
@@ -76,6 +78,9 @@ export type PairMatchItem = {
   rightLabel: string;
   leftSpeakText?: string;
   rightSpeakText?: string;
+  /** Слева только аудио (без текста-спойлера, например номер телефона) */
+  leftAudioOnly?: boolean;
+  leftCaptionRu?: string;
 };
 
 export type PairMatchStep = LessonStepBase & {

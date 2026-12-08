@@ -33,8 +33,9 @@ export const DEFAULT_LESSONS_CONTENT: LessonContentItem[] = [
     number: 2,
     title: '123',
     targetPhrases: ['One', 'Two', 'Three', 'One, two, three'],
-    phoneticHint: 'Уан — Ту — Сри',
-    methodologyNoteRu: 'Считаем от одного до трёх вслух три раза подряд, как ритм.',
+    phoneticHint: '/wʌn/ — /tuː/ — /θriː/',
+    methodologyNoteRu:
+      'Считаем One, Two, Three вслух три раза подряд, как ритм. Teacher Rule (звук th): сочетание th в английском чаще всего даёт звук, похожий на сочетание русских звуков «с» и «ф». Положите кончик языка на передний ряд зубов, придавите его верхним рядом и попробуйте сказать русский звук «С».',
   },
   {
     id: 'z3',

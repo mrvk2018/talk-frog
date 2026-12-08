@@ -53,6 +53,9 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
     <View style={lessonCard.card}>
       <Text style={lessonCard.title}>{step.titleRu}</Text>
       {step.instructionsRu ? <Text style={lessonCard.instructions}>{step.instructionsRu}</Text> : null}
+      {step.teacherRuleRu ? (
+        <MethodologyNotice title="Teacher Rule" text={step.teacherRuleRu} />
+      ) : null}
 
       <Text style={lessonCard.heroDisplay}>{item.display}</Text>
       {item.transcription ? <Text style={lessonCard.ipa}>{item.transcription}</Text> : null}

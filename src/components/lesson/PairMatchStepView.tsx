@@ -57,6 +57,9 @@ export function PairMatchStepView({ step, onComplete }: Props) {
     <View style={lessonCard.card}>
       <Text style={lessonCard.title}>{step.titleRu}</Text>
       {step.instructionsRu ? <Text style={lessonCard.instructions}>{step.instructionsRu}</Text> : null}
+      {step.teacherRuleRu ? (
+        <MethodologyNotice title="Teacher Rule" text={step.teacherRuleRu} />
+      ) : null}
       {step.methodologyNoteRu ? (
         <MethodologyNotice title="Правило" text={step.methodologyNoteRu} />
       ) : null}
@@ -64,7 +67,7 @@ export function PairMatchStepView({ step, onComplete }: Props) {
       <View style={styles.cols}>
         <View style={styles.col}>
           <Text style={styles.colHead}>Слева</Text>
-          {step.pairs.map((p) => {
+          {step.pairs.map((p, leftIndex) => {
             const done = matched.has(p.id);
             const active = leftPick === p.id;
             return (
@@ -79,18 +82,41 @@ export function PairMatchStepView({ step, onComplete }: Props) {
                   active && styles.tileActive,
                 ]}
               >
-                <Text style={styles.tileText}>{p.leftLabel}</Text>
-                {p.leftSpeakText ? (
-                  <Pressable
-                    onPress={(e) => {
-                      e.stopPropagation?.();
-                      playLessonAudio(p.leftSpeakText!);
-                    }}
-                    hitSlop={8}
-                  >
-                    <Text style={styles.play}>🔊</Text>
-                  </Pressable>
-                ) : null}
+                {p.leftAudioOnly ? (
+                  <View style={styles.audioOnlyLeft}>
+                    <Text style={styles.audioOnlyCaption}>
+                      {p.leftCaptionRu ?? `Вариант ${leftIndex + 1}`}
+                    </Text>
+                    {p.leftSpeakText ? (
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          playLessonAudio(p.leftSpeakText!);
+                        }}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel="Прослушать"
+                      >
+                        <Text style={styles.play}>🔊 Прослушать</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                ) : (
+                  <>
+                    <Text style={styles.tileText}>{p.leftLabel}</Text>
+                    {p.leftSpeakText ? (
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          playLessonAudio(p.leftSpeakText!);
+                        }}
+                        hitSlop={8}
+                      >
+                        <Text style={styles.play}>🔊</Text>
+                      </Pressable>
+                    ) : null}
+                  </>
+                )}
               </Pressable>
             );
           })}
@@ -131,7 +157,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   tileText: { fontWeight: '800', color: colors.textOnBrand, fontSize: 15, flexShrink: 1 },
-  play: { fontSize: 18 },
+  audioOnlyLeft: { flex: 1, gap: spacing.xs, alignItems: 'center' },
+  audioOnlyCaption: { fontWeight: '800', color: colors.textOnBrand, fontSize: 14 },
+  play: { fontSize: 18, fontWeight: '800', color: colors.textOnBrand },
   tileOk: { backgroundColor: colors.mastery.good, borderColor: colors.mastery.goodBorder },
   tileActive: { borderColor: colors.black, borderWidth: 3 },
   tileBad: { borderColor: '#C62828' },

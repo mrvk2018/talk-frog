@@ -123,11 +123,24 @@ function pairChunks(
   };
 }
 
+export const Z2_TEACHER_RULE_TH_RU =
+  'Сочетание букв th в английском чаще всего даёт звук, похожий на сочетание русских звуков "с" и "ф". Если вы хотите успешно его сказать, то нужно положить кончик языка на передний ряд зубов, придавить его верхним рядом и попробовать сказать русский звук "С".';
+
 const numbersLexicon: ListenRepeatItem[] = [
-  { display: '0 — zero', speakText: 'zero', transcription: '/ˈzɪə.rəʊ/', hintRu: 'ноль' },
-  { display: '1 — one', speakText: 'one', transcription: '/wʌn/', hintRu: 'один' },
-  { display: '2 — two', speakText: 'two', transcription: '/tuː/', hintRu: 'два' },
-  { display: '3 — three', speakText: 'three', transcription: '/θriː/', hintRu: 'три' },
+  {
+    display: '0 — zero',
+    speakText: 'zero',
+    transcription: '/ˈzɪə.rəʊ/',
+    hintRu: 'Ноль: /ˈzɪə.rəʊ/ — два слога, мягкое британское окончание.',
+  },
+  { display: '1 — one', speakText: 'one', transcription: '/wʌn/', hintRu: 'Один: /wʌn/ — короткий гласный, без русской «уан».' },
+  { display: '2 — two', speakText: 'two', transcription: '/tuː/', hintRu: 'Два: /tuː/ — долгое «у», не «ту» с ударением на согласный.' },
+  {
+    display: '3 — three',
+    speakText: 'three',
+    transcription: '/θriː/',
+    hintRu: 'Три: /θriː/ — в начале /θ/, не русское «сри». См. Teacher Rule.',
+  },
   { display: '4 — four', speakText: 'four', transcription: '/fɔː/', hintRu: 'четыре' },
   { display: '5 — five', speakText: 'five', transcription: '/faɪv/', hintRu: 'пять' },
   { display: '6 — six', speakText: 'six', transcription: '/sɪks/', hintRu: 'шесть' },
@@ -137,7 +150,12 @@ const numbersLexicon: ListenRepeatItem[] = [
   { display: '10 — ten', speakText: 'ten', transcription: '/ten/', hintRu: 'десять' },
   { display: '11 — eleven', speakText: 'eleven', transcription: '/ɪˈlev.ən/', hintRu: 'одиннадцать' },
   { display: '12 — twelve', speakText: 'twelve', transcription: '/twelv/', hintRu: 'двенадцать' },
-  { display: '13 — thirteen', speakText: 'thirteen', transcription: '/ˌθɜːˈtiːn/', hintRu: 'тринадцать' },
+  {
+    display: '13 — thirteen',
+    speakText: 'thirteen',
+    transcription: '/ˌθɜːˈtiːn/',
+    hintRu: 'Тринадцать: снова /θ/ в корне — см. Teacher Rule.',
+  },
   { display: '14 — fourteen', speakText: 'fourteen', transcription: '/ˌfɔːˈtiːn/', hintRu: 'четырнадцать' },
   { display: '15 — fifteen', speakText: 'fifteen', transcription: '/ˌfɪfˈtiːn/', hintRu: 'пятнадцать' },
   { display: '16 — sixteen', speakText: 'sixteen', transcription: '/ˌsɪksˈtiːn/', hintRu: 'шестнадцать' },
@@ -145,7 +163,12 @@ const numbersLexicon: ListenRepeatItem[] = [
   { display: '18 — eighteen', speakText: 'eighteen', transcription: '/ˌeɪˈtiːn/', hintRu: 'восемнадцать' },
   { display: '19 — nineteen', speakText: 'nineteen', transcription: '/ˌnaɪnˈtiːn/', hintRu: 'девятнадцать' },
   { display: '20 — twenty', speakText: 'twenty', transcription: '/ˈtwen.ti/', hintRu: 'двадцать' },
-  { display: '30 — thirty', speakText: 'thirty', transcription: '/ˈθɜː.ti/', hintRu: 'тридцать' },
+  {
+    display: '30 — thirty',
+    speakText: 'thirty',
+    transcription: '/ˈθɜː.ti/',
+    hintRu: 'Тридцать: /θ/ в начале — не «с» без языка у зубов.',
+  },
   { display: '40 — forty', speakText: 'forty', transcription: '/ˈfɔː.ti/', hintRu: 'сорок' },
   { display: '50 — fifty', speakText: 'fifty', transcription: '/ˈfɪf.ti/', hintRu: 'пятьдесят' },
   { display: '60 — sixty', speakText: 'sixty', transcription: '/ˈsɪks.ti/', hintRu: 'шестьдесят' },
@@ -470,7 +493,9 @@ const lesson123: ZeroLevelInteractiveLesson = {
       id: 'z2-stage-1-digits',
       stepType: 'listen_repeat',
       titleRu: 'Этап 1: Цифры 0–9',
-      instructionsRu: 'Слушайте и повторяйте. Затем пройдите обзор 10–19, десятков и крупных чисел.',
+      instructionsRu:
+        'Слушайте и повторяйте One, Two, Three и остальные цифры. Ориентируйтесь на IPA в карточках: /wʌn/ — /tuː/ — /θriː/.',
+      teacherRuleRu: Z2_TEACHER_RULE_TH_RU,
       items: numbersLexicon.slice(0, 10),
     },
     {
@@ -483,6 +508,7 @@ const lesson123: ZeroLevelInteractiveLesson = {
       id: 'z2-stage-2',
       stepType: 'pair_match',
       titleRu: 'Этап 2: Звук и цифра',
+      teacherRuleRu: Z2_TEACHER_RULE_TH_RU,
       pairs: [
         { id: '0', leftLabel: 'zero', rightLabel: '0', leftSpeakText: 'zero' },
         { id: '1', leftLabel: 'one', rightLabel: '1', leftSpeakText: 'one' },
@@ -520,12 +546,16 @@ const lesson123: ZeroLevelInteractiveLesson = {
           leftLabel: '+7 915 482 03 61',
           rightLabel: '+7 915 482 03 61',
           leftSpeakText: 'plus,7,9,1,5,4,8,2,0,3,6,1',
+          leftAudioOnly: true,
+          leftCaptionRu: 'Вариант 1',
         },
         {
           id: 'kr',
           leftLabel: '+82 10 3492 8105',
           rightLabel: '+82 10 3492 8105',
           leftSpeakText: 'plus,8,2,1,0,3,4,9,2,8,1,0,5',
+          leftAudioOnly: true,
+          leftCaptionRu: 'Вариант 2',
         },
       ],
     },
