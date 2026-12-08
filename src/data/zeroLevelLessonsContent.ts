@@ -1,3 +1,4 @@
+import { Z2_TEACHER_RULE_TH_RU } from '@/data/lesson2DefaultContent';
 import type {
   AudioChoiceStep,
   CategorySortStep,
@@ -8,6 +9,8 @@ import type {
   VisualChoiceStep,
   ZeroLevelInteractiveLesson,
 } from '@/types/lessonSteps';
+
+export { Z2_TEACHER_RULE_TH_RU };
 
 const LETTER_IPA: Record<string, string> = {
   A: '/eɪ/',
@@ -122,9 +125,6 @@ function pairChunks(
     })),
   };
 }
-
-export const Z2_TEACHER_RULE_TH_RU =
-  'Сочетание букв th в английском чаще всего даёт звук, похожий на сочетание русских звуков "с" и "ф". Если вы хотите успешно его сказать, то нужно положить кончик языка на передний ряд зубов, придавить его верхним рядом и попробовать сказать русский звук "С".';
 
 const numbersLexicon: ListenRepeatItem[] = [
   {

@@ -1,22 +1,18 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FloatingButton } from '@/components/ui/FloatingButton';
 import { LessonProgressBar } from '@/components/lesson/LessonProgressBar';
 import { masteryFromScore } from '@/components/lesson/flattenLessonSteps';
+import { LESSON4_AUDIO_TEST, LESSON4_DIALOG_ORDER_LINES } from '@/data/lesson4Content';
 import {
-  L4_RULE_ANSWER_CONTRACTIONS,
-  L4_RULE_ANSWERS,
-  L4_RULE_NAME_QUESTIONS,
-  L4_RULE_NEUTRAL_QUESTIONS,
-  L4_RULE_NICE,
-  L4_RULE_WHATS_CONTRACTION,
-  LESSON4_AUDIO_TEST,
-  LESSON4_DIALOG,
-  LESSON4_DIALOG_ORDER_LINES,
-  LESSON4_FINAL_MATCH,
-  LESSON4_LEXICON,
-} from '@/data/lesson4Content';
+  lesson4FinalMatchFromContent,
+  lesson4PhrasesToDialogLines,
+  lesson4PhrasesToLexicon,
+  lesson4RuleBody,
+} from '@/data/lesson4DefaultStructuredContent';
+import { lessonStructuredContentService } from '@/services/LessonStructuredContentService';
 import { lessonsProgressService } from '@/services/LessonsProgressService';
+import type { LessonCardsStructuredContent } from '@/types/lessonStructured';
 import type { ZeroLevelLesson } from '@/types/lesson';
 import { colors, floatingShadow, getLessonMasteryColors, radii, spacing } from '@/theme/theme';
 import {
@@ -55,10 +51,23 @@ type Props = {
 };
 
 export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) {
+  const [content, setContent] = useState<LessonCardsStructuredContent>(() =>
+    lessonStructuredContentService.getLesson('z4') as LessonCardsStructuredContent,
+  );
   const [stepIndex, setStepIndex] = useState(0);
   const [scores, setScores] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    lessonStructuredContentService.hydrate().then(() => {
+      setContent(lessonStructuredContentService.getLesson('z4') as LessonCardsStructuredContent);
+    });
+  }, []);
+
+  const dialogLines = useMemo(() => lesson4PhrasesToDialogLines(content), [content]);
+  const lexiconLines = useMemo(() => lesson4PhrasesToLexicon(content), [content]);
+  const finalMatch = useMemo(() => lesson4FinalMatchFromContent(content), [content]);
 
   const total = STEP_LABELS.length;
   const avgPercent = useMemo(() => {
@@ -88,19 +97,19 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
   switch (stepIndex) {
     case 0:
       stepUi = (
-        <Lesson4DialogStep titleRu="Шаг 1.1 — Диалог-знакомство" lines={LESSON4_DIALOG} onComplete={onStepComplete} />
+        <Lesson4DialogStep titleRu="Шаг 1.1 — Диалог-знакомство" lines={dialogLines} onComplete={onStepComplete} />
       );
       break;
     case 1:
       stepUi = (
-        <Lesson4LexiconStep titleRu="Шаг 1.2 — Фразы урока" lines={LESSON4_LEXICON} onComplete={onStepComplete} />
+        <Lesson4LexiconStep titleRu="Шаг 1.2 — Фразы урока" lines={lexiconLines} onComplete={onStepComplete} />
       );
       break;
     case 2:
       stepUi = (
         <Lesson4RuleListenStep
           titleRu="Шаг 2.1 — Вопросы об имени"
-          ruleRu={L4_RULE_NAME_QUESTIONS}
+          ruleRu={lesson4RuleBody(content, 'rule_name_questions')}
           phrases={['What is your name?', 'Who are you?']}
           onComplete={onStepComplete}
         />
@@ -132,7 +141,7 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <Lesson4RuleListenStep
           titleRu="Шаг 2.3 — Сокращение What's"
-          ruleRu={L4_RULE_WHATS_CONTRACTION}
+          ruleRu={lesson4RuleBody(content, 'rule_whats')}
           phrases={['What is your name?', "What's your name?"]}
           onComplete={onStepComplete}
         />
@@ -142,7 +151,7 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <Lesson4MultiSpeakStep
           titleRu="Шаг 2.4 — Произнесите вопросы"
-          teacherRuleRu={L4_RULE_NEUTRAL_QUESTIONS}
+          teacherRuleRu={lesson4RuleBody(content, 'rule_neutral')}
           phrases={['What is your name?', 'Who are you?', "What's your name?"]}
           passThreshold={passThreshold}
           onComplete={onStepComplete}
@@ -153,7 +162,7 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <Lesson4RuleListenStep
           titleRu="Шаг 3.1 — Ответы о себе"
-          ruleRu={L4_RULE_ANSWERS}
+          ruleRu={lesson4RuleBody(content, 'rule_answers')}
           phrases={['My name is Kate.', 'I am Jen.']}
           onComplete={onStepComplete}
         />
@@ -185,7 +194,7 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <Lesson4RuleListenStep
           titleRu="Шаг 3.3 — Сокращения в ответах"
-          ruleRu={L4_RULE_ANSWER_CONTRACTIONS}
+          ruleRu={lesson4RuleBody(content, 'rule_answer_contractions')}
           phrases={['I am Jen.', "I'm Jen.", 'My name is Kate.', "My name's Kate."]}
           onComplete={onStepComplete}
         />
@@ -205,10 +214,18 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <Lesson4MatchStep
           titleRu="Шаг 4.1 — Вежливые фразы"
-          teacherRuleRu={L4_RULE_NICE}
+          teacherRuleRu={lesson4RuleBody(content, 'rule_nice')}
           pairs={[
-            { id: 'n1', en: 'Nice to meet you', ru: 'Приятно познакомиться' },
-            { id: 'n2', en: 'Nice to meet you too', ru: 'Тоже приятно познакомиться' },
+            {
+              id: 'n1',
+              en: lexiconLines.find((l) => l.id === 'l5')?.english ?? 'Nice to meet you',
+              ru: lexiconLines.find((l) => l.id === 'l5')?.russian ?? 'Приятно познакомиться',
+            },
+            {
+              id: 'n2',
+              en: lexiconLines.find((l) => l.id === 'l6')?.english ?? 'Nice to meet you too',
+              ru: lexiconLines.find((l) => l.id === 'l6')?.russian ?? 'Тоже приятно познакомиться',
+            },
           ]}
           onComplete={onStepComplete}
         />
@@ -226,7 +243,7 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
       break;
     case 12:
       stepUi = (
-        <Lesson4MatchStep titleRu="Шаг 5.1 — Тест: все фразы" pairs={LESSON4_FINAL_MATCH} onComplete={onStepComplete} />
+        <Lesson4MatchStep titleRu="Шаг 5.1 — Тест: все фразы" pairs={finalMatch} onComplete={onStepComplete} />
       );
       break;
     case 13:

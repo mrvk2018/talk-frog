@@ -1,4 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { applyInteractiveLessonOverrides } from '@/lib/applyLessonStructuredOverrides';
+import { lessonStructuredContentService } from '@/services/LessonStructuredContentService';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FloatingButton } from '@/components/ui/FloatingButton';
 import { lessonsProgressService } from '@/services/LessonsProgressService';
@@ -16,7 +18,21 @@ type Props = {
   onExit: () => void;
 };
 
-export function InteractiveLessonPlayer({ lesson, progressLesson, passThreshold, onExit }: Props) {
+export function InteractiveLessonPlayer({ lesson: baseLesson, progressLesson, passThreshold, onExit }: Props) {
+  const [lesson, setLesson] = useState(baseLesson);
+
+  useEffect(() => {
+    const id = baseLesson.lessonProgressId;
+    if (id !== 'z1' && id !== 'z2') {
+      setLesson(baseLesson);
+      return;
+    }
+    lessonStructuredContentService.hydrate().then(() => {
+      const content = lessonStructuredContentService.getLesson(id);
+      setLesson(applyInteractiveLessonOverrides(baseLesson, content));
+    });
+  }, [baseLesson]);
+
   const steps = useMemo(() => flattenLessonSteps(lesson), [lesson]);
   const [stepIndex, setStepIndex] = useState(0);
   const [scores, setScores] = useState<number[]>([]);

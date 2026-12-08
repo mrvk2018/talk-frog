@@ -9,7 +9,8 @@ import {
 } from '@/services/AppSettingsService';
 import type { LessonContentItem } from '@/types/appSettings';
 import { lessonStructuredContentService } from '@/services/LessonStructuredContentService';
-import { Lesson3StructuredEditor } from '@/components/admin/Lesson3StructuredEditor';
+import { LessonStructuredEditor } from '@/components/admin/LessonStructuredEditor';
+import { STRUCTURED_ZERO_LESSON_IDS, type StructuredLessonId } from '@/types/lessonStructured';
 import { colors, floatingShadow, radii, spacing } from '@/theme/theme';
 
 type SaveState = 'idle' | 'saving' | 'ok' | 'error';
@@ -36,8 +37,11 @@ export function AdminWorkspace() {
   const [readmeText, setReadmeText] = useState('');
   const [lessons, setLessons] = useState<LessonContentItem[]>(DEFAULT_LESSONS_CONTENT);
   const [lessonIdx, setLessonIdx] = useState(0);
-  const [lesson3EditorOpen, setLesson3EditorOpen] = useState(false);
-  const [lesson3Content, setLesson3Content] = useState(() => lessonStructuredContentService.getLesson3());
+  const [structuredEditorOpen, setStructuredEditorOpen] = useState(false);
+  const [structuredEditorLessonId, setStructuredEditorLessonId] = useState<StructuredLessonId>('z3');
+  const [structuredEditorDraft, setStructuredEditorDraft] = useState(() =>
+    lessonStructuredContentService.getLesson('z3'),
+  );
 
   const load = useCallback(async () => {
     await appSettingsService.hydrate();
@@ -50,8 +54,8 @@ export function AdminWorkspace() {
     setReadmeText(s.zero_level_readme_text);
     setLessons(appSettingsService.getLessonsContent());
     await lessonStructuredContentService.hydrate();
-    setLesson3Content(lessonStructuredContentService.getLesson3());
-  }, []);
+    setStructuredEditorDraft(lessonStructuredContentService.getLesson(structuredEditorLessonId));
+  }, [structuredEditorLessonId]);
 
   useEffect(() => {
     load();
@@ -214,24 +218,30 @@ export function AdminWorkspace() {
             style={styles.multiline}
           />
           <FloatingButton title="Сохранить уроки в облако" tone="green" onPress={saveLessons} />
-          {lesson.id === 'z3' ? (
+          {STRUCTURED_ZERO_LESSON_IDS.includes(lesson.id as StructuredLessonId) ? (
             <FloatingButton
-              title="Редактировать карточки и правила"
+              title="Редактировать карточки и Teacher Rules"
               tone="blue"
-              onPress={() => setLesson3EditorOpen(true)}
+              onPress={() => {
+                const id = lesson.id as StructuredLessonId;
+                setStructuredEditorLessonId(id);
+                setStructuredEditorDraft(lessonStructuredContentService.getLesson(id));
+                setStructuredEditorOpen(true);
+              }}
             />
           ) : null}
         </View>
       ) : null}
 
-      <Lesson3StructuredEditor
-        visible={lesson3EditorOpen}
+      <LessonStructuredEditor
+        visible={structuredEditorOpen}
+        lessonId={structuredEditorLessonId}
         adminLogin={adminLogin}
-        initial={lesson3Content}
-        onClose={() => setLesson3EditorOpen(false)}
+        initial={structuredEditorDraft}
+        onClose={() => setStructuredEditorOpen(false)}
         onSaved={async () => {
           await lessonStructuredContentService.refreshFromCloud();
-          setLesson3Content(lessonStructuredContentService.getLesson3());
+          setStructuredEditorDraft(lessonStructuredContentService.getLesson(structuredEditorLessonId));
         }}
       />
     </View>
