@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FloatingButton } from '@/components/ui/FloatingButton';
 import { PronunciationPracticeBlock } from '@/components/lesson/PronunciationPracticeBlock';
 import { findPhrase, phraseImageUrl } from '@/data/lesson3DefaultContent';
-import { aiTutorService } from '@/services/AiTutorService';
+import { aiTutorService, type TutorResult } from '@/services/AiTutorService';
 import type { Lesson3StructuredContent } from '@/types/lessonStructured';
 import { speakBritish } from '@/utils/speech';
 import { colors, floatingShadow, radii, spacing } from '@/theme/theme';
@@ -349,28 +349,39 @@ export function Lesson3AiDialogueStep({
 }) {
   const [idx, setIdx] = useState(0);
   const [spoken, setSpoken] = useState('');
-  const [feedback, setFeedback] = useState('');
   const [scores, setScores] = useState<number[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [aiResult, setAiResult] = useState<TutorResult | null>(null);
   const scenario = content.scenarios[idx];
 
   const submit = async () => {
-    const result = await aiTutorService.evaluateScenario({
-      lessonTitle: '3. Hello?',
-      contextRu: scenario.contextRu,
-      spokenText: spoken,
-      acceptablePhrases: scenario.acceptablePhrases,
-      idealPhrase: scenario.idealPhrase,
-      passThreshold,
-    });
-    setFeedback(`${result.feedbackRu}\n${result.tipRu}`);
-    const next = [...scores, result.finalScorePercent];
-    setScores(next);
+    if (!spoken.trim() || loading || aiResult) return;
+    setLoading(true);
+    try {
+      const result = await aiTutorService.evaluateScenario({
+        lessonTitle: '3. Hello?',
+        contextRu: scenario.contextRu,
+        spokenText: spoken,
+        acceptablePhrases: scenario.acceptablePhrases,
+        idealPhrase: scenario.idealPhrase,
+        passThreshold,
+      });
+      setAiResult(result);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const goNext = () => {
+    if (!aiResult) return;
+    const nextScores = [...scores, aiResult.finalScorePercent];
+    setScores(nextScores);
+    setAiResult(null);
+    setSpoken('');
     if (idx >= content.scenarios.length - 1) {
-      onComplete(Math.round(next.reduce((a, b) => a + b, 0) / next.length));
+      onComplete(Math.round(nextScores.reduce((a, b) => a + b, 0) / nextScores.length));
     } else {
       setIdx((i) => i + 1);
-      setSpoken('');
-      setFeedback('');
     }
   };
 
@@ -386,8 +397,39 @@ export function Lesson3AiDialogueStep({
         onSpokenTextChange={setSpoken}
         onScore={(s) => setSpoken(s.normalizedSpoken || spoken)}
       />
-      {feedback ? <Text style={styles.feedback}>{feedback}</Text> : null}
-      <FloatingButton title="Отправить на оценку ИИ" tone="green" onPress={submit} disabled={!spoken.trim()} />
+
+      {loading ? (
+        <View style={styles.aiLoading}>
+          <ActivityIndicator size="large" color={colors.greenDark} />
+          <Text style={styles.aiLoadingText}>ИИ-учитель проверяет ответ…</Text>
+        </View>
+      ) : null}
+
+      {aiResult ? (
+        <View style={[styles.aiResultCard, floatingShadow]}>
+          <Text style={styles.aiScore}>Оценка: {aiResult.finalScorePercent}%</Text>
+          <Text style={styles.aiResultBody}>{aiResult.feedbackRu}</Text>
+          <Text style={styles.aiResultTip}>{aiResult.tipRu}</Text>
+          <Text style={styles.aiIdeal}>
+            Эталон для ситуации: «{scenario.idealPhrase}»
+          </Text>
+          <Text style={styles.aiCloudHint}>
+            {aiResult.usedCloud ? 'Проверка Gemini' : 'Проверка на устройстве (Левенштейн / ключевые фразы)'}
+          </Text>
+        </View>
+      ) : null}
+
+      {!aiResult ? (
+        <FloatingButton
+          title="Отправить на проверку ИИ"
+          tone="green"
+          onPress={submit}
+          disabled={!spoken.trim() || loading}
+        />
+      ) : (
+        <FloatingButton title="Далее →" tone="green" size="lg" onPress={goNext} />
+      )}
+
       <Text style={lessonCard.hint}>
         Ситуация {idx + 1} / {content.scenarios.length}
       </Text>
@@ -475,4 +517,19 @@ const styles = StyleSheet.create({
   numText: { fontWeight: '900', color: colors.textPrimary },
   feedback: { fontWeight: '600', lineHeight: 20, color: colors.textPrimary },
   quizQ: { fontSize: 20, fontWeight: '900', textAlign: 'center', color: colors.textPrimary },
+  aiLoading: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
+  aiLoadingText: { fontWeight: '700', color: colors.textSecondary },
+  aiResultCard: {
+    backgroundColor: colors.black,
+    borderRadius: radii.lg,
+    borderWidth: 2,
+    borderColor: colors.greenDark,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  aiScore: { fontSize: 26, fontWeight: '900', color: colors.green },
+  aiResultBody: { fontSize: 16, fontWeight: '700', lineHeight: 22, color: colors.textOnBrand },
+  aiResultTip: { fontSize: 15, fontWeight: '600', lineHeight: 21, color: '#C8E6C9' },
+  aiIdeal: { fontSize: 15, fontWeight: '800', color: colors.backgroundAlt, marginTop: spacing.xs },
+  aiCloudHint: { fontSize: 12, fontWeight: '600', color: '#B0BEC5' },
 });

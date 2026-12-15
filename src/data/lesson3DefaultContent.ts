@@ -5,7 +5,7 @@ export const LESSON3_IMAGE_BASE =
 
 export const DEFAULT_LESSON3_CONTENT: Lesson3StructuredContent = {
   lessonId: 'z3',
-  version: 1,
+  version: 2,
   imageBaseUrl: LESSON3_IMAGE_BASE,
   phrases: [
     {
@@ -23,7 +23,7 @@ export const DEFAULT_LESSON3_CONTENT: Lesson3StructuredContent = {
       translationRu: 'До свидания',
       imageFile: 'goodbye.webp',
     },
-    { id: 'bye', english: 'Bye', ipa: '/baɪ/', translationRu: 'Пока', imageFile: 'bye-see-you.webp' },
+    { id: 'bye', english: 'Bye', ipa: '/baɪ/', translationRu: 'Пока', imageFile: 'bye.webp' },
     {
       id: 'see-you',
       english: 'See you',
@@ -117,9 +117,15 @@ export const DEFAULT_LESSON3_CONTENT: Lesson3StructuredContent = {
   ],
 };
 
+const IMAGE_CACHE_VERSION: Record<string, string> = {
+  'bye.webp': '2',
+};
+
 export function phraseImageUrl(content: Lesson3StructuredContent, imageFile: string): string {
   const base = content.imageBaseUrl.endsWith('/') ? content.imageBaseUrl : `${content.imageBaseUrl}/`;
-  return `${base}${imageFile}`;
+  const v = IMAGE_CACHE_VERSION[imageFile];
+  const url = `${base}${imageFile}`;
+  return v ? `${url}?v=${v}` : url;
 }
 
 export function findPhrase(content: Lesson3StructuredContent, id: string) {
