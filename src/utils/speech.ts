@@ -53,11 +53,37 @@ export function speakText(text: string, options?: { rate?: number; language?: st
   }
 }
 
-/** Посимвольное чтение (A-B-C, цифры телефона). */
-export function spellOutText(text: string, options?: { rate?: number }): void {
-  const raw = text.trim().toUpperCase();
-  if (!raw) return;
+/** Телефон: «plus,7,9,…» — слово plus целиком, цифры по одной. */
+export function speakPhoneCommaAudio(raw: string, options?: { rate?: number }): void {
+  const tokens = raw
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  if (!tokens.length) return;
 
+  const phrase = tokens
+    .map((t) => {
+      if (/^plus$/i.test(t)) return 'plus';
+      if (/^\d$/.test(t)) return t;
+      if (t === '+') return 'plus';
+      return t;
+    })
+    .join(', ');
+
+  speakText(phrase, { rate: options?.rate ?? 0.85 });
+}
+
+/** Посимвольное чтение (+ → plus, цифры; не разбивает слово plus на буквы). */
+export function spellOutText(text: string, options?: { rate?: number }): void {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+
+  if (/^plus,/i.test(trimmed.replace(/\s+/g, '')) || (trimmed.includes(',') && /^plus$/i.test(trimmed.split(',')[0]?.trim()))) {
+    speakPhoneCommaAudio(trimmed, options);
+    return;
+  }
+
+  const raw = trimmed.toUpperCase();
   const parts = raw.split('').filter((ch) => /[A-Z0-9+ ]/.test(ch));
   const spelled = parts
     .map((ch) => {

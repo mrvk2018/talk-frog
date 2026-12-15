@@ -4,7 +4,7 @@ import {
   speakAlphabetLetterTts,
   spellOutLessonText,
 } from '@/utils/letterTtsEnGb';
-import { speakText as speakEnGb, spellOutText } from '@/utils/speech';
+import { speakPhoneCommaAudio, speakText as speakEnGb, spellOutText } from '@/utils/speech';
 
 /** Озвучка шага: слово, буква или посимвольно (аббревиатуры, телефоны). */
 export function playLessonAudio(textToSpeak: string, opts?: { forceSpellOut?: boolean }): void {
@@ -24,8 +24,12 @@ export function playLessonAudio(textToSpeak: string, opts?: { forceSpellOut?: bo
     (/^plus[\d,]/i.test(raw) || (raw.includes('plus') && /\d/.test(raw)));
 
   if (spell) {
+    if (/^plus,/i.test(raw.replace(/\s+/g, '')) || (raw.includes('plus') && /\d/.test(raw))) {
+      speakPhoneCommaAudio(raw);
+      return;
+    }
     const compact = raw.replace(/\s+/g, '').replace(/,/g, '');
-    if (/^\+?[\d,]+$/.test(compact) || (compact.includes('plus') && /\d/.test(compact))) {
+    if (/^\+?[\d,]+$/.test(compact)) {
       spellOutText(compact);
     } else {
       spellOutLessonText(compact);

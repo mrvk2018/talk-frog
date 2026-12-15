@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FloatingButton } from '@/components/ui/FloatingButton';
 import type { PairMatchStep } from '@/types/lessonSteps';
@@ -16,6 +16,14 @@ export function PairMatchStepView({ step, onComplete }: Props) {
   const [leftPick, setLeftPick] = useState<string | null>(null);
   const [matched, setMatched] = useState<Set<string>>(new Set());
   const [wrong, setWrong] = useState(false);
+  const [allMatched, setAllMatched] = useState(false);
+
+  useEffect(() => {
+    setLeftPick(null);
+    setMatched(new Set());
+    setWrong(false);
+    setAllMatched(false);
+  }, [step.id]);
 
   const isOverview = step.pairs.length === 0 && Boolean(step.overviewCard);
   const rights = useMemo(() => {
@@ -39,7 +47,7 @@ export function PairMatchStepView({ step, onComplete }: Props) {
       setMatched(next);
       setLeftPick(null);
       if (next.size >= step.pairs.length) {
-        onComplete(100);
+        setAllMatched(true);
       }
     } else {
       setWrong(true);
@@ -146,6 +154,10 @@ export function PairMatchStepView({ step, onComplete }: Props) {
           })}
         </View>
       </View>
+
+      {allMatched ? (
+        <FloatingButton title="Далее →" tone="green" size="lg" onPress={() => onComplete(100)} />
+      ) : null}
     </View>
   );
 }
