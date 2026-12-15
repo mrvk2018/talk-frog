@@ -64,9 +64,10 @@ export const DEFAULT_LESSONS_CONTENT: LessonContentItem[] = [
     id: 'z5',
     number: 5,
     title: 'I & U',
-    targetPhrases: ['I am fine.', 'You are great.', 'I and you'],
-    phoneticHint: 'Ай эм файн / Ю ар грейт',
-    methodologyNoteRu: 'Различаем I (я) и you (ты/вы) — короткие, уверенные ударения.',
+    targetPhrases: ['I', 'You', 'We', 'They', 'He', 'She', 'It', 'I am Mary', 'You are a student'],
+    phoneticHint: '/aɪ/ — /juː/ — /wiː/ — /ðeɪ/ — /hiː/ — /ʃiː/ — /ɪt/',
+    methodologyNoteRu:
+      'Семь личных местоимений: I, you, we, they, he, she, it. You без различия ты/вы. Не-люди в единственном числе — it. Мостик к фразам I am… / You are…',
   },
   {
     id: 'z6',

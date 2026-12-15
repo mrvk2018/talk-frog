@@ -1,6 +1,6 @@
-export type StructuredLessonId = 'z1' | 'z2' | 'z3' | 'z4';
+export type StructuredLessonId = 'z1' | 'z2' | 'z3' | 'z4' | 'z5';
 
-export const STRUCTURED_ZERO_LESSON_IDS: StructuredLessonId[] = ['z1', 'z2', 'z3', 'z4'];
+export const STRUCTURED_ZERO_LESSON_IDS: StructuredLessonId[] = ['z1', 'z2', 'z3', 'z4', 'z5'];
 
 export type StructuredPhraseCard = {
   id: string;
