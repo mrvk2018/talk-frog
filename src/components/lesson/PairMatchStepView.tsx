@@ -20,8 +20,16 @@ export function PairMatchStepView({ step, onComplete }: Props) {
   const isOverview = step.pairs.length === 0 && Boolean(step.overviewCard);
   const rights = useMemo(() => {
     const items = step.pairs.map((p) => ({ id: p.id, label: p.rightLabel }));
-    return [...items].sort((a, b) => a.label.localeCompare(b.label) + (a.id > b.id ? 1 : -1) * 0.001);
-  }, [step.pairs]);
+    const out = [...items];
+    let seed = 0;
+    for (let i = 0; i < step.id.length; i++) seed = (seed * 31 + step.id.charCodeAt(i)) | 0;
+    for (let i = out.length - 1; i > 0; i--) {
+      seed = (seed * 1103515245 + 12345) | 0;
+      const j = (seed >>> 0) % (i + 1);
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }, [step.id, step.pairs]);
 
   const tryRight = (pairId: string) => {
     if (!leftPick || matched.has(pairId)) return;

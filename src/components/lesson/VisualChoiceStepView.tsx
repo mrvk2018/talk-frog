@@ -26,8 +26,13 @@ export function VisualChoiceStepView({ step, onComplete }: Props) {
   return (
     <View style={lessonCard.card}>
       <Text style={lessonCard.title}>{step.titleRu}</Text>
-      <Text style={lessonCard.instructions}>Выберите такую же букву (без звука).</Text>
-      <Text style={[lessonCard.heroDisplay, { fontSize: 64 }]}>{step.targetLetter}</Text>
+      <Text style={lessonCard.instructions}>
+        {step.instructionsRu ??
+          'Найдите строчную пару для заглавной буквы (без звука).'}
+      </Text>
+      <Text style={[lessonCard.heroDisplay, { fontSize: 64 }]}>
+        {step.targetLetter.toUpperCase()}
+      </Text>
       <View style={lessonCard.choiceRow}>
         {step.choices.map((choice, i) => (
           <Pressable
@@ -40,7 +45,7 @@ export function VisualChoiceStepView({ step, onComplete }: Props) {
               result === 'bad' && lessonCard.choiceBad,
             ]}
           >
-            <Text style={styles.choiceText}>{choice}</Text>
+            <Text style={styles.choiceText}>{choice.toLowerCase()}</Text>
           </Pressable>
         ))}
       </View>

@@ -49,6 +49,14 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
     onComplete(lastScore);
   };
 
+  const goPrevItem = () => {
+    if (itemIndex <= 0) return;
+    setItemIndex((i) => i - 1);
+    setListened(false);
+  };
+
+  const showAlphabetBack = step.id === 'z1-stage-1' && itemIndex > 0;
+
   return (
     <View style={lessonCard.card}>
       <Text style={lessonCard.title}>{step.titleRu}</Text>
@@ -73,6 +81,10 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
         <Text style={lessonCard.hint}>
           Карточка {itemIndex + 1} / {step.items.length}
         </Text>
+      ) : null}
+
+      {showAlphabetBack ? (
+        <FloatingButton title="← Назад" tone="blue" size="lg" onPress={goPrevItem} />
       ) : null}
 
       <FloatingButton
