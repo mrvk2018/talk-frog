@@ -3,6 +3,7 @@ import { Text, TextInput, View } from 'react-native';
 import { FloatingButton } from '@/components/ui/FloatingButton';
 import type { CustomInputSpeakStep } from '@/types/lessonSteps';
 import { MethodologyNotice } from './MethodologyNotice';
+import { spellOutLessonText } from '@/utils/letterTtsEnGb';
 import { spellOutText } from '@/utils/speech';
 import { PronunciationPracticeBlock } from './PronunciationPracticeBlock';
 import { lessonCard } from './lessonStyles';
@@ -20,7 +21,8 @@ export function CustomInputSpeakStepView({ step, passThreshold, onComplete }: Pr
 
   const onListenSpell = () => {
     if (!value.trim()) return;
-    spellOutText(value);
+    if (step.inputKind === 'phone') spellOutText(value);
+    else spellOutLessonText(value);
   };
 
   const expectedForMic =

@@ -2,7 +2,8 @@ import { speakBritish } from '@/utils/speech';
 
 /** Фонетические подсказки для en-GB TTS — название буквы алфавита, не короткий гласный. */
 export const LETTER_ALPHABET_NAME_EN_GB: Record<string, string> = {
-  A: 'ay',
+  /** «ay» и «eye» на iOS Safari (en-GB) сливаются в /aɪ/ — используем отдельную подсказку под /eɪ/. */
+  A: 'aey',
   B: 'bee',
   C: 'see',
   D: 'dee',
@@ -64,4 +65,24 @@ export function speakAlphabetLetterTts(speakText: string): void {
   const phrase = letterSpeakPhraseForTts(speakText);
   if (!phrase) return;
   speakBritish(phrase);
+}
+
+/** Имя / аббревиатура по буквам и цифрам (Этап 8 z1, телефоны z2). */
+export function spellOutLessonText(text: string): void {
+  const raw = text.trim().toUpperCase();
+  if (!raw) return;
+
+  const spelled = raw
+    .split('')
+    .filter((ch) => /[A-Z0-9+]/.test(ch))
+    .map((ch) => {
+      if (ch === '+') return 'plus';
+      if (/\d/.test(ch)) return ch;
+      if (isSingleLatinLetter(ch)) return letterSpeakPhraseForTts(ch);
+      return ch;
+    })
+    .join(', ');
+
+  if (!spelled) return;
+  speakBritish(spelled, { rate: 0.85 });
 }

@@ -1,4 +1,9 @@
-import { isSingleLatinLetter, letterSpeakPhraseForTts, speakAlphabetLetterTts } from '@/utils/letterTtsEnGb';
+import {
+  isSingleLatinLetter,
+  letterSpeakPhraseForTts,
+  speakAlphabetLetterTts,
+  spellOutLessonText,
+} from '@/utils/letterTtsEnGb';
 import { speakText as speakEnGb, spellOutText } from '@/utils/speech';
 
 /** Озвучка шага: слово, буква или посимвольно (аббревиатуры, телефоны). */
@@ -20,7 +25,11 @@ export function playLessonAudio(textToSpeak: string, opts?: { forceSpellOut?: bo
 
   if (spell) {
     const compact = raw.replace(/\s+/g, '').replace(/,/g, '');
-    spellOutText(compact);
+    if (/^\+?[\d,]+$/.test(compact) || (compact.includes('plus') && /\d/.test(compact))) {
+      spellOutText(compact);
+    } else {
+      spellOutLessonText(compact);
+    }
     return;
   }
 
