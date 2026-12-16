@@ -215,6 +215,19 @@ async function main() {
     console.log(`    ${url}`);
   }
 
+  const seeYouSource = path.join(QUEUE_DIR, 'see-you-source.jpg');
+  const seeYouAlt = path.join(QUEUE_DIR, 'see-you-source.png');
+  const seeYouSrcPath = fs.existsSync(seeYouSource) ? seeYouSource : fs.existsSync(seeYouAlt) ? seeYouAlt : null;
+  if (seeYouSrcPath) {
+    const storagePath = `${LESSON_FOLDER}/see-you.webp`;
+    console.log(`[see-you] ${path.basename(seeYouSrcPath)} → ${storagePath}`);
+    const webp = await optimizeToWebp(seeYouSrcPath);
+    await uploadWebp(supabase, storagePath, webp);
+    const url = publicUrl(supabase, storagePath);
+    urls.push(url);
+    console.log(`    ${url}`);
+  }
+
   console.log('\nГотово. Публичные URL:');
   for (const u of urls) console.log(u);
 }
