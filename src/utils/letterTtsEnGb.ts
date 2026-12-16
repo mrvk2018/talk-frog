@@ -2,12 +2,13 @@ import { speakBritish } from '@/utils/speech';
 
 /** Фонетические подсказки для en-GB TTS — название буквы алфавита, не короткий гласный. */
 export const LETTER_ALPHABET_NAME_EN_GB: Record<string, string> = {
-  /** «ay» и «eye» на iOS Safari (en-GB) сливаются в /aɪ/ — используем отдельную подсказку под /eɪ/. */
-  A: 'aey',
+  /** iOS Safari en-GB: «aey»→/ɪaɪ/; двухсложное «eh ay» ближе к британскому /eɪ/. */
+  A: 'eh ay',
   B: 'bee',
   C: 'see',
   D: 'dee',
-  E: 'ee',
+  /** Короткое «ee» часто даёт /e/; протяжка «eee» — долгое /iː/ названия буквы E. */
+  E: 'eee',
   F: 'ef',
   G: 'jee',
   H: 'aitch',

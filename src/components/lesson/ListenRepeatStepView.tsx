@@ -25,6 +25,7 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
   const [itemIndex, setItemIndex] = useState(initialIndex);
   const [listened, setListened] = useState(false);
   const [lastScore, setLastScore] = useState(70);
+  const [practicePassed, setPracticePassed] = useState(false);
 
   const multi = !step.randomPick && step.items.length > 1;
   const item = step.items[itemIndex] ?? step.items[0];
@@ -32,6 +33,12 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
   useEffect(() => {
     if (!item) onComplete(100);
   }, [item, onComplete]);
+
+  useEffect(() => {
+    setListened(false);
+    setPracticePassed(false);
+    setLastScore(70);
+  }, [step.id, itemIndex]);
 
   if (!item) return null;
 
@@ -44,6 +51,7 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
     if (multi && itemIndex < step.items.length - 1) {
       setItemIndex((i) => i + 1);
       setListened(false);
+      setPracticePassed(false);
       return;
     }
     onComplete(lastScore);
@@ -53,9 +61,11 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
     if (itemIndex <= 0) return;
     setItemIndex((i) => i - 1);
     setListened(false);
+    setPracticePassed(false);
   };
 
   const showAlphabetBack = step.id === 'z1-stage-1' && itemIndex > 0;
+  const canLeaveFinalTest = listened || practicePassed;
 
   return (
     <View style={lessonCard.card}>
@@ -72,9 +82,13 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
       <FloatingButton title="🔊 Прослушать" tone="blue" size="lg" onPress={onListen} />
 
       <PronunciationPracticeBlock
+        key={`${step.id}-${itemIndex}-${item.speakText}`}
         expectedText={item.speakText}
         passThreshold={passThreshold}
-        onScore={(s) => setLastScore(s.similarityPercent)}
+        onScore={(s) => {
+          setLastScore(s.similarityPercent);
+          if (s.isPassed) setPracticePassed(true);
+        }}
       />
 
       {multi ? (
@@ -88,11 +102,17 @@ export function ListenRepeatStepView({ step, passThreshold, onComplete }: Props)
       ) : null}
 
       <FloatingButton
-        title={multi && itemIndex < step.items.length - 1 ? 'Следующая карточка' : 'Далее'}
+        title={
+          step.isFinalTest && practicePassed
+            ? 'Далее →'
+            : multi && itemIndex < step.items.length - 1
+              ? 'Следующая карточка'
+              : 'Далее'
+        }
         tone="green"
         size="lg"
         onPress={goNextItem}
-        disabled={!listened && step.isFinalTest}
+        disabled={step.isFinalTest ? !canLeaveFinalTest : false}
       />
     </View>
   );
