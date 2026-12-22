@@ -17,6 +17,7 @@ import { appSettingsService } from '@/services/AppSettingsService';
 import { lessonsProgressService, SCORE_BY_MASTERY } from '@/services/LessonsProgressService';
 import type { LessonMasteryLevel, ZeroLevelLesson } from '@/types/lesson';
 import { colors, radii, spacing } from '@/theme/theme';
+import { isLessonLockedForGuest } from '@/utils/guestLessonAccess';
 
 const LEFT_IDS = ['z1', 'z3', 'z5', 'z7'];
 const RIGHT_IDS = ['z2', 'z4', 'z6', 'z8'];
@@ -72,7 +73,7 @@ export default function ZeroLevelScreen() {
   const isGuest = authService.getProfile()?.isGuest ?? false;
 
   const onLilyPress = (lesson: ZeroLevelLesson) => {
-    const locked = Boolean(isGuest && lesson.isLockedForGuest);
+    const locked = isLessonLockedForGuest(isGuest, lesson);
     if (locked) {
       setSelectedLesson(lesson);
       return;
@@ -104,7 +105,7 @@ export default function ZeroLevelScreen() {
 
   const renderColumn = (items: ZeroLevelLesson[], side: 'left' | 'right') =>
     items.map((lesson) => {
-      const locked = Boolean(isGuest && lesson.isLockedForGuest);
+      const locked = isLessonLockedForGuest(isGuest, lesson);
       return (
         <LilypadButton
           key={lesson.id}
@@ -197,7 +198,7 @@ export default function ZeroLevelScreen() {
                 <Text style={styles.modalTitle}>
                   Урок {selectedLesson.number}. {selectedLesson.title}
                 </Text>
-                {isGuest && selectedLesson.isLockedForGuest ? (
+                {isLessonLockedForGuest(isGuest, selectedLesson) ? (
                   <Text style={styles.lockHint}>
                     Для гостя этот урок закрыт. Оформите тариф или войдите в аккаунт.
                   </Text>

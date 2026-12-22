@@ -13,7 +13,9 @@ import { FloatingButton } from '@/components/ui/FloatingButton';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { aiTutorService, type TutorResult } from '@/services/AiTutorService';
 import { appSettingsService } from '@/services/AppSettingsService';
+import { authService } from '@/services/AuthService';
 import { lessonsProgressService } from '@/services/LessonsProgressService';
+import { isLessonLockedForGuest } from '@/utils/guestLessonAccess';
 import { speechRecognitionService } from '@/services/SpeechRecognitionService';
 import { textToSpeechService } from '@/services/TextToSpeechService';
 import type { LessonMasteryLevel } from '@/types/lesson';
@@ -204,6 +206,14 @@ export default function LessonScreen() {
     lessonsProgressService.hydrate();
     appSettingsService.hydrate();
   }, []);
+
+  useEffect(() => {
+    if (!lesson) return;
+    const isGuest = authService.getProfile()?.isGuest ?? false;
+    if (isLessonLockedForGuest(isGuest, lesson)) {
+      router.replace('/zero-level');
+    }
+  }, [lesson, router]);
 
   if (!lesson) {
     return (
