@@ -6,7 +6,7 @@ export type Lesson4DialogLine = {
 };
 
 export const LESSON4_DIALOG: Lesson4DialogLine[] = [
-  { id: 'd1', english: 'Hello!', russian: 'Привет!', ipa: '/həˈləʊ/' },
+  { id: 'd1', english: 'Hello!', russian: 'Здравствуйте!', ipa: '/həˈləʊ/' },
   { id: 'd2', english: 'Good afternoon!', russian: 'Добрый день!', ipa: '/ˌɡʊd ˌɑːf.təˈnuːn/' },
   { id: 'd3', english: "What's your name?", russian: 'Как тебя зовут?', ipa: '/wɒts jɔː neɪm/' },
   {

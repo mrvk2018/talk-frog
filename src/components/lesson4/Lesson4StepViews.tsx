@@ -4,7 +4,7 @@ import { FloatingButton } from '@/components/ui/FloatingButton';
 import { lessonCard } from '@/components/lesson/lessonStyles';
 import { PronunciationPracticeBlock } from '@/components/lesson/PronunciationPracticeBlock';
 import { Lesson3TeacherRule } from '@/components/lesson3/Lesson3TeacherRule';
-import { speakBritish } from '@/utils/speech';
+import { speakBritish, speakBritishDialogSequence } from '@/utils/speech';
 import { colors, floatingShadow, radii, spacing } from '@/theme/theme';
 import type { Lesson4DialogLine } from '@/data/lesson4Content';
 import { shuffleArray } from '@/components/lesson3/lesson3Utils';
@@ -21,9 +21,18 @@ export function Lesson4DialogStep({
 }) {
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
 
+  const dialogPitchForLine = (line: Lesson4DialogLine): number => {
+    if (line.id === 'd4') return 0.94;
+    if (line.id === 'd5') return 1.06;
+    if (line.id === 'd1' || line.id === 'd3') return 1.02;
+    return 0.98;
+  };
+
   const playAll = () => {
-    const full = lines.map((l) => l.english).join(' ');
-    speakBritish(full);
+    void speakBritishDialogSequence(
+      lines.map((l) => ({ text: l.english, pitch: dialogPitchForLine(l) })),
+      { pauseMs: 650, rate: 0.92 },
+    );
   };
 
   const toggleRu = (id: string) => {
@@ -299,10 +308,12 @@ export function Lesson4DialogOrderStep({
 
 export function Lesson4AudioTestStep({
   titleRu,
+  taskInstructionRu,
   items,
   onComplete,
 }: {
   titleRu: string;
+  taskInstructionRu?: string;
   items: { id: string; speak: string; choices: string[]; correct: number }[];
   onComplete: (score: number) => void;
 }) {
@@ -335,6 +346,11 @@ export function Lesson4AudioTestStep({
   return (
     <View style={lessonCard.card}>
       <Text style={lessonCard.title}>{titleRu}</Text>
+      {taskInstructionRu ? (
+        <View style={styles.instructionCallout}>
+          <Text style={styles.instructionCalloutText}>{taskInstructionRu}</Text>
+        </View>
+      ) : null}
       <Text style={lessonCard.hint}>
         Вопрос {idx + 1} / {items.length} — текст скрыт, только аудио
       </Text>
@@ -386,5 +402,18 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.greenDark,
     marginBottom: spacing.xs,
+  },
+  instructionCallout: {
+    backgroundColor: colors.blue,
+    borderRadius: radii.md,
+    borderWidth: 2,
+    borderColor: colors.blueDarker,
+    padding: spacing.sm,
+  },
+  instructionCalloutText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: colors.textOnBrand,
+    lineHeight: 21,
   },
 });

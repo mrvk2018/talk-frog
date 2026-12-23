@@ -260,6 +260,7 @@ export function Lesson4Player({ progressLesson, passThreshold, onExit }: Props) 
       stepUi = (
         <Lesson4AudioTestStep
           titleRu="Шаг 5.3 — Тест: аудирование"
+          taskInstructionRu="Прослушайте фразу и выберите реплику, которая логически подойдёт в ответ"
           items={LESSON4_AUDIO_TEST}
           onComplete={onStepComplete}
         />
