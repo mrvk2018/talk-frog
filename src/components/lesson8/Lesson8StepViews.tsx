@@ -7,7 +7,12 @@ import { Lesson4WordOrderBuild, type WordOrderTask } from '@/components/lesson4/
 import { Lesson3TeacherRule } from '@/components/lesson3/Lesson3TeacherRule';
 import { Lesson6MatchStep } from '@/components/lesson6/Lesson6StepViews';
 import type { HowOldChoice, Lesson8Phrase } from '@/data/lesson8Content';
-import { lesson8AcceptIamAge, lesson8AcceptQuestion } from '@/data/lesson8Content';
+import {
+  lesson8AcceptHowAreYou,
+  lesson8AcceptIamAge,
+  lesson8AcceptQuestion,
+  L8_FINAL_LESSON7_PROMPT_RU,
+} from '@/data/lesson8Content';
 import { speakBritish } from '@/utils/speech';
 import { typedAnswerUsesWordsOnly } from '@/utils/englishNumberWords';
 import { colors, floatingShadow, radii, spacing } from '@/theme/theme';
@@ -405,6 +410,45 @@ export function Lesson8HowOldSituationsStep({
       <Text style={lessonCard.hint}>
         {idx + 1} / {items.length}
       </Text>
+    </View>
+  );
+}
+
+export function Lesson8HowAreYouRecallStep({
+  titleRu,
+  passThreshold,
+  onComplete,
+}: {
+  titleRu: string;
+  passThreshold: number;
+  onComplete: (score: number) => void;
+}) {
+  const [spoken, setSpoken] = useState('');
+  const [typed, setTyped] = useState('');
+
+  const check = () => {
+    const raw = spoken.trim() || typed.trim();
+    if (lesson8AcceptHowAreYou(raw)) onComplete(100);
+  };
+
+  return (
+    <View style={lessonCard.card}>
+      <Text style={lessonCard.title}>{titleRu}</Text>
+      <Text style={lessonCard.instructions}>Повторение урока 7: скажите или напишите вопрос по-английски.</Text>
+      <Text style={styles.quizRu}>{L8_FINAL_LESSON7_PROMPT_RU}</Text>
+      <PronunciationPracticeBlock
+        expectedText="How are you?"
+        passThreshold={passThreshold}
+        onSpokenTextChange={setSpoken}
+      />
+      <TextInput
+        value={typed}
+        onChangeText={setTyped}
+        placeholder="How are you"
+        style={lessonCard.input}
+        autoCapitalize="none"
+      />
+      <FloatingButton title="Проверить" tone="green" onPress={check} disabled={!spoken.trim() && !typed.trim()} />
     </View>
   );
 }

@@ -287,6 +287,25 @@ export function lesson8AcceptQuestion(spoken: string, expected = 'How old are yo
   return normalizePhrase(spoken) === normalizePhrase(expected);
 }
 
+/** Итог 6.3 — повтор урока 7: «Как дела?» → How are you (без учёта регистра и «?»). */
+export const L8_FINAL_LESSON7_PROMPT_RU = 'Как дела?';
+
+export function lesson8AcceptHowAreYou(spoken: string): boolean {
+  const n = normalizePhrase(spoken.replace(/\?/g, ''));
+  return n === 'how are you';
+}
+
+/** Одна контрольная ситуация из блока 4 (итог 6.4). */
+export const L8_FINAL_TEST_HOW_OLD_QUESTION = L8_SITUATION_QUESTIONS[0];
+
+/** Одна контрольная ситуация из блока 5 — выбор начала ответа (итог 6.4). */
+export const L8_FINAL_TEST_PRONOUN_STARTER = {
+  id: 'final_pronoun',
+  contextRu: L8_SITUATION_ANSWERS[0].contextRu,
+  choices: ['She is…', 'He is…', 'It is…', 'They are…'],
+  correct: 'She is…',
+};
+
 export function lesson8AcceptIamAge(text: string, age: number, threshold = 70): boolean {
   return validateIamAgeAnswer(text, age, threshold);
 }

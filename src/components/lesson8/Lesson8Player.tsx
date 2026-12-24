@@ -15,6 +15,8 @@ import {
   L8_NUMBER_RECAP_SECTIONS,
   L8_QUESTION_MATCH,
   L8_RESPONSE_MATCH,
+  L8_FINAL_TEST_HOW_OLD_QUESTION,
+  L8_FINAL_TEST_PRONOUN_STARTER,
   L8_SITUATION_ANSWERS,
   L8_SITUATION_QUESTIONS,
   L8_WORD_ORDER_HOW,
@@ -32,6 +34,7 @@ import {
   Lesson8CompoundRuleStep,
   Lesson8DigitAudioQuizStep,
   Lesson8DigitWordMatchStep,
+  Lesson8HowAreYouRecallStep,
   Lesson8HowOldSituationsStep,
   Lesson8IamAgeSequenceStep,
   Lesson8IntroCardStep,
@@ -67,7 +70,7 @@ const STEP_LABELS = [
   'Шаг 6 · Итоговый тест',
 ];
 
-type FinalPhase = 'm1' | 'm2' | 'age_digit' | 'age_words' | 'sit_q' | 'sit_a';
+type FinalPhase = 'm1' | 'm2' | 'age_digit' | 'age_words' | 'lesson7_recall' | 'final_sit_q' | 'final_sit_a';
 
 type Props = {
   progressLesson: ZeroLevelLesson;
@@ -173,12 +176,17 @@ export function Lesson8Player({ progressLesson, passThreshold, onExit }: Props) 
         }
         if (finalPhase === 'age_words') {
           setScores((prev) => [...prev, scorePercent]);
-          setFinalPhase('sit_q');
+          setFinalPhase('lesson7_recall');
           return;
         }
-        if (finalPhase === 'sit_q') {
+        if (finalPhase === 'lesson7_recall') {
           setScores((prev) => [...prev, scorePercent]);
-          setFinalPhase('sit_a');
+          setFinalPhase('final_sit_q');
+          return;
+        }
+        if (finalPhase === 'final_sit_q') {
+          setScores((prev) => [...prev, scorePercent]);
+          setFinalPhase('final_sit_a');
           return;
         }
         setScores((prev) => [...prev, scorePercent]);
@@ -334,19 +342,27 @@ export function Lesson8Player({ progressLesson, passThreshold, onExit }: Props) 
           onComplete={onStepComplete}
         />
       );
-    } else if (finalPhase === 'sit_q') {
+    } else if (finalPhase === 'lesson7_recall') {
+      stepUi = (
+        <Lesson8HowAreYouRecallStep
+          titleRu="Шаг 6.3 · Повторение урока 7"
+          passThreshold={passThreshold}
+          onComplete={onStepComplete}
+        />
+      );
+    } else if (finalPhase === 'final_sit_q') {
       stepUi = (
         <Lesson8HowOldSituationsStep
-          titleRu="Шаг 6.3 · Ситуация — вопрос"
-          items={L8_SITUATION_QUESTIONS.slice(0, 2)}
+          titleRu="Шаг 6.4 · Вопрос How old…?"
+          items={[L8_FINAL_TEST_HOW_OLD_QUESTION]}
           onComplete={onStepComplete}
         />
       );
     } else {
       stepUi = (
         <Lesson8AnswerChoiceSituationsStep
-          titleRu="Шаг 6.4 · Ситуация — ответ"
-          items={L8_SITUATION_ANSWERS.slice(0, 2)}
+          titleRu="Шаг 6.4 · Ответ She/He/It/They"
+          items={[L8_FINAL_TEST_PRONOUN_STARTER]}
           onComplete={onStepComplete}
         />
       );
@@ -359,9 +375,9 @@ export function Lesson8Player({ progressLesson, passThreshold, onExit }: Props) 
         ? 'Шаг 6.1 · Итог: пары'
         : finalPhase.startsWith('age')
           ? 'Шаг 6.2 · Итог: возраст'
-          : finalPhase === 'sit_q'
-            ? 'Шаг 6.3 · Итог: вопрос'
-            : 'Шаг 6.4 · Итог: ответ'
+          : finalPhase === 'lesson7_recall'
+            ? 'Шаг 6.3 · Как дела?'
+            : 'Шаг 6.4 · Контроль ситуаций'
       : STEP_LABELS[stepIndex];
 
   if (finished) {
