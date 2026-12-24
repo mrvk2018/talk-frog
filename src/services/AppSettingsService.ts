@@ -73,9 +73,10 @@ export const DEFAULT_LESSONS_CONTENT: LessonContentItem[] = [
     id: 'z6',
     number: 6,
     title: 'Thanks',
-    targetPhrases: ['Thank you.', 'Thanks!', 'Thanks a lot.'],
-    phoneticHint: 'Сэнк ю / Сэнкс',
-    methodologyNoteRu: 'Благодарность всегда с улышкой — тренируем тёплый тон.',
+    targetPhrases: ['Thank you', 'Thanks', 'You are welcome', 'Please', 'Excuse me', 'I am sorry'],
+    phoneticHint: '/ˈθæŋk juː/ — /θæŋks/ — /pliːz/ — /ɪkˈskjuːz miː/',
+    methodologyNoteRu:
+      'Вежливость: thank you / thanks, ответ you are welcome / no problem, просьба please, обращение excuse me, сожаление I am sorry / sorry.',
   },
   {
     id: 'z7',
