@@ -1,6 +1,7 @@
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import { appSettingsService } from '@/services/AppSettingsService';
 import type { LessonMasteryLevel } from '@/types/lesson';
+import { lesson7LocalDialogueCheck } from '@/data/lesson7Content';
 import { calculatePronunciationScore, normalizePhrase } from '@/utils/levenshtein';
 
 export type TutorResult = {
@@ -104,7 +105,68 @@ function fallbackScenario(req: ScenarioTutorRequest): TutorResult {
   };
 }
 
+function localDialogueToTutor(local: ReturnType<typeof lesson7LocalDialogueCheck>): TutorResult {
+  return {
+    feedbackRu: local.feedbackRu,
+    tipRu: local.tipRu,
+    recommendedMastery: local.recommendedMastery,
+    finalScorePercent: local.scorePercent,
+    usedCloud: false,
+  };
+}
+
 export const aiTutorService = {
+  /** Ответ на How are you? — Gemini при наличии, иначе локальный валидатор урока 7. */
+  async evaluateLesson7HowAreYouResponse(
+    spokenText: string,
+    passThreshold?: number,
+  ): Promise<TutorResult & { passed: boolean }> {
+    const threshold = passThreshold ?? appSettingsService.getThresholdPercent();
+    const local = lesson7LocalDialogueCheck(spokenText, threshold);
+
+    const supabase = getSupabaseClient();
+    const systemPrompt = appSettingsService.get('ai_teacher_system_prompt');
+    const studentQuestion =
+      'Ученик отвечает на вопрос How are you? Проверь: (1) есть состояние I am/I\'m + OK/fine/great/tired; (2) есть встречный вопрос And you? или How are you?; thank you/thanks необязательны; после I\'m tired thank you обычно неуместен — похвали, если ученик его не использовал. Ответ дружелюбно на русском.';
+
+    if (!isSupabaseConfigured || !supabase) {
+      return { ...localDialogueToTutor(local), passed: local.passed };
+    }
+
+    const { data, error } = await supabase.functions.invoke('gemini-tutor', {
+      body: {
+        lessonTitle: "7. I'm OK",
+        targetPhrase: 'I am fine, thank you. And you?',
+        spokenText,
+        levenshteinPercent: local.scorePercent,
+        passThreshold: threshold,
+        systemPrompt,
+        studentQuestion,
+      },
+    });
+
+    if (error || !data) {
+      return { ...localDialogueToTutor(local), passed: local.passed };
+    }
+
+    const payload = data as Partial<TutorResult>;
+    if (!payload.feedbackRu) {
+      return { ...localDialogueToTutor(local), passed: local.passed };
+    }
+
+    const cloudScore = payload.finalScorePercent ?? local.scorePercent;
+    const passed = cloudScore >= threshold || local.passed;
+
+    return {
+      feedbackRu: payload.feedbackRu,
+      tipRu: payload.tipRu ?? local.tipRu,
+      recommendedMastery: payload.recommendedMastery ?? local.recommendedMastery,
+      finalScorePercent: Math.max(cloudScore, local.passed ? threshold : cloudScore),
+      usedCloud: true,
+      passed,
+    };
+  },
+
   async evaluateScenario(req: ScenarioTutorRequest): Promise<TutorResult> {
     const passThreshold = req.passThreshold ?? appSettingsService.getThresholdPercent();
     const targetPhrase = req.acceptablePhrases.join(' | ');

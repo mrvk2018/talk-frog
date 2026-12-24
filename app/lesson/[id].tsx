@@ -27,6 +27,7 @@ import { Lesson3Player } from '@/components/lesson3/Lesson3Player';
 import { Lesson4Player } from '@/components/lesson4/Lesson4Player';
 import { Lesson5Player } from '@/components/lesson5/Lesson5Player';
 import { Lesson6Player } from '@/components/lesson6/Lesson6Player';
+import { Lesson7Player } from '@/components/lesson7/Lesson7Player';
 import { resolveZeroLevelInteractiveLesson } from '@/data/zeroLevelLessonsContent';
 
 function LegacyLessonScreen({
@@ -197,7 +198,12 @@ export default function LessonScreen() {
   );
   const interactiveLesson = useMemo(
     () =>
-      lessonId && lessonId !== 'z3' && lessonId !== 'z4' && lessonId !== 'z5' && lessonId !== 'z6'
+      lessonId &&
+      lessonId !== 'z3' &&
+      lessonId !== 'z4' &&
+      lessonId !== 'z5' &&
+      lessonId !== 'z6' &&
+      lessonId !== 'z7'
         ? resolveZeroLevelInteractiveLesson(lessonId)
         : undefined,
     [lessonId],
@@ -258,6 +264,16 @@ export default function LessonScreen() {
   if (lessonId === 'z6') {
     return (
       <Lesson6Player
+        progressLesson={lesson}
+        passThreshold={passThreshold}
+        onExit={() => router.replace('/zero-level')}
+      />
+    );
+  }
+
+  if (lessonId === 'z7') {
+    return (
+      <Lesson7Player
         progressLesson={lesson}
         passThreshold={passThreshold}
         onExit={() => router.replace('/zero-level')}

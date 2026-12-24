@@ -82,9 +82,10 @@ export const DEFAULT_LESSONS_CONTENT: LessonContentItem[] = [
     id: 'z7',
     number: 7,
     title: "I'm OK",
-    targetPhrases: ["I'm OK.", "I'm fine.", "I'm good."],
-    phoneticHint: 'Айм ОуКей / Айм файн',
-    methodologyNoteRu: 'Связка I\'m = I am — произносим слитно, без паузы.',
+    targetPhrases: ['How are you?', 'I am fine', 'I am OK', 'And you?'],
+    phoneticHint: '/haʊ ɑː juː/ — /aɪ æm faɪn/ — /ænd juː/',
+    methodologyNoteRu:
+      'Диалог о самочувствии: How are you? → I am / I\'m + OK/fine/great/tired, thank you (кроме tired), встречный And you? / How are you?',
   },
   {
     id: 'z8',
