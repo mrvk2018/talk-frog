@@ -7,6 +7,7 @@ import { DEFAULT_LESSON4_CONTENT } from '@/data/lesson4DefaultStructuredContent'
 import { DEFAULT_LESSON5_CONTENT } from '@/data/lesson5DefaultStructuredContent';
 import { DEFAULT_LESSON6_CONTENT } from '@/data/lesson6DefaultStructuredContent';
 import { DEFAULT_LESSON7_CONTENT } from '@/data/lesson7DefaultStructuredContent';
+import { DEFAULT_LESSON8_CONTENT } from '@/data/lesson8DefaultStructuredContent';
 import type {
   Lesson3StructuredContent,
   LessonCardsStructuredContent,
@@ -14,7 +15,7 @@ import type {
 } from '@/types/lessonStructured';
 
 const CACHE_KEY = '@talkfrog/lesson_structured_v2';
-const CLOUD_LESSON_IDS: StructuredLessonId[] = ['z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7'];
+const CLOUD_LESSON_IDS: StructuredLessonId[] = ['z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7', 'z8'];
 
 const defaults: Record<StructuredLessonId, LessonCardsStructuredContent | Lesson3StructuredContent> = {
   z1: DEFAULT_LESSON1_CONTENT,
@@ -24,6 +25,7 @@ const defaults: Record<StructuredLessonId, LessonCardsStructuredContent | Lesson
   z5: DEFAULT_LESSON5_CONTENT,
   z6: DEFAULT_LESSON6_CONTENT,
   z7: DEFAULT_LESSON7_CONTENT,
+  z8: DEFAULT_LESSON8_CONTENT,
 };
 
 let cache: Record<string, LessonCardsStructuredContent | Lesson3StructuredContent> = { ...defaults };

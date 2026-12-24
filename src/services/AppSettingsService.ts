@@ -91,9 +91,10 @@ export const DEFAULT_LESSONS_CONTENT: LessonContentItem[] = [
     id: 'z8',
     number: 8,
     title: "I'm 20",
-    targetPhrases: ["I'm twenty.", "I am twenty years old."],
-    phoneticHint: 'Твэн-ти (ударение на первый слог)',
-    methodologyNoteRu: 'Число + возраст: сначала I\'m twenty, затем полная форма для закрепления.',
+    targetPhrases: ['How old are you?', 'I am twenty', 'She is 35', 'How old is she?'],
+    phoneticHint: '/haʊ əʊld ɑː juː/ — /aɪ æm ˈtwen.ti/',
+    methodologyNoteRu:
+      'Возраст: How old are you? / How old is she/he/it/they? — ответ I am / She is / He is / It is / They are + число словами или цифрой.',
   },
 ];
 

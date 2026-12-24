@@ -14,6 +14,7 @@ const LESSON_TITLES: Record<StructuredLessonId, string> = {
   z5: 'Урок 5 — I & U',
   z6: 'Урок 6 — Thanks',
   z7: "Урок 7 — I'm OK",
+  z8: "Урок 8 — I'm 20",
 };
 
 type Props = {
